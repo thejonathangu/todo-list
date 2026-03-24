@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{{ filter_text }}</h2>
+
+<div class="actions" style="margin-bottom: 20px;">
+    <a href="{% url 'task_create' %}" class="btn">Add New Task</a>
+    {% if filter_text != "Tasks Due Today" %}
+        <a href="?filter=today" class="btn">Show Today Only</a>
+    {% else %}
+        <a href="{% url 'task_list' %}" class="btn">Show All Tasks</a>
+    {% endif %}
+</div>
+
+{% if tasks %}
+    <ul class="task-list">
+    {% for task in tasks %}
+        <li class="task-item {% if task.completed %}completed{% endif %}">
+            <div class="task-content">
+                <strong>{{ task.title }}</strong>
+                {% if task.due_date %}
+                <span class="due-date">Due: {{ task.due_date }}</span>
+                {% endif %}
+                {% if task.description %}
+                <p>{{ task.description }}</p>
+                {% endif %}
+            </div>
+            <div class="actions">
+                <form action="{% url 'task_toggle_complete' task.pk %}" method="post" style="display:inline;">{% csrf_token %}
+                    <button type="submit" class="btn btn-sm">
+                        {% if task.completed %}Mark Incomplete{% else %}Mark Complete{% endif %}
+                    </button>
+                </form>
+                <a href="{% url 'task_update' task.pk %}" class="btn btn-sm">Edit</a>
+                <a href="{% url 'task_delete' task.pk %}" class="btn btn-sm" style="background:#dc3545;">Delete</a>
+            </div>
+        </li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No tasks found.</p>
+{% endif %}
+{% endblock %}
